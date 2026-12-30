@@ -7,8 +7,8 @@
   - 维度评分量表与裁判校准
   - Badcase 医学归因与批次质控
 """
-from . import agreement, badcase, gsb, html_report, io, qc, report, retrieval, rubric, stats, xlsx
+from . import agreement, badcase, gsb, guideline_sets, html_report, io, qc, report, retrieval, rubric, stats, xlsx
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 __all__ = ["agreement", "badcase", "gsb", "io", "qc", "report",
-           "retrieval", "rubric", "stats", "xlsx", "html_report", "__version__"]
+           "retrieval", "rubric", "stats", "xlsx", "html_report", "guideline_sets", "__version__"]

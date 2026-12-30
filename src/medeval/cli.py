@@ -12,6 +12,7 @@ import sys
 from pathlib import Path
 
 from . import agreement as agreement_mod
+from . import guideline_sets
 from . import html_report
 from . import badcase as badcase_mod
 from . import gsb as gsb_mod
@@ -77,6 +78,16 @@ def _cmd_qc(args) -> int:
     return 0 if result["pass"] else 1
 
 
+
+def _cmd_guideline(args) -> int:
+    topics = tuple(t.strip() for t in args.topics.split(",")) if args.topics else None
+    items = guideline_sets.all_templates(topics)
+    if args.export:
+        io_mod.write_report(args.export, report_mod.to_json(items))
+    _print_json({"n": len(items), "topics": sorted({i["topic"] for i in items}), "items": items})
+    return 0
+
+
 def _cmd_demo(args) -> int:
     """用内置示例数据跑通全流程，生成一份完整报告。"""
     here = Path(__file__).resolve().parent.parent.parent
@@ -137,6 +148,12 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--max-defect-rate", type=float, default=0.05)
     p.add_argument("--out", default=None)
     p.set_defaults(func=_cmd_qc)
+
+
+    p = sub.add_parser("guideline", help="指南语料评测集模板")
+    p.add_argument("--topics", default=None, help="逗号分隔主题：hypertension,diabetes,ckd")
+    p.add_argument("--export", default=None, help="导出为 JSON 文件")
+    p.set_defaults(func=_cmd_guideline)
 
     p = sub.add_parser("demo", help="用示例数据生成完整报告")
     p.add_argument("--out", default=None)

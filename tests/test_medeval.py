@@ -175,3 +175,47 @@ def test_cli_demo_html(tmp_path, capsys):
     from medeval.cli import main
     assert main(["demo", "--html", str(tmp_path / "d.html")]) == 0
     assert "<!DOCTYPE html>" in (tmp_path / "d.html").read_text(encoding="utf-8")
+
+
+def test_guideline_templates_cover_three_topics():
+    from medeval import guideline_sets as gs
+    assert gs.list_topics() == ["ckd", "diabetes", "hypertension"]
+    assert len(gs.all_templates()) == 9
+    assert len(gs.get_template("hypertension")) == 3
+
+
+def test_guideline_assess_answer_hit_rate():
+    from medeval import guideline_sets as gs
+    t = gs.get_template("hypertension")[0]
+    out = gs.assess_answer(t, "一线药物包括 ACEI、ARB 与钙通道阻滞剂。")
+    assert out["hits"] == ["ACEI", "ARB", "钙通道阻滞剂"]
+    assert out["misses"] == ["噻嗪类利尿剂"]
+    assert out["hit_rate"] == 0.75
+
+
+def test_guideline_assess_batch_by_topic():
+    from medeval import guideline_sets as gs
+    records = [
+        {"template_id": "hbp-001", "answer": "ACEI、ARB、钙通道阻滞剂、噻嗪类利尿剂"},
+        {"template_id": "dm-001", "answer": "HbA1c 目标 7%，需个体化。"},
+    ]
+    out = gs.assess_batch(records)
+    assert out["n"] == 2
+    assert out["by_topic"]["高血压"] == 1.0
+    assert out["mean_hit_rate"] == 1.0
+
+
+def test_guideline_to_retrieval_queries():
+    from medeval import guideline_sets as gs, retrieval
+    t = gs.get_template("diabetes")[0]
+    q = gs.to_retrieval_queries(t)
+    assert q["query"] == t["query"]
+    out = retrieval.evaluate_retrieval([dict(q, retrieved=["doc_dm_01"])], ks=(1,))
+    assert out["mean"]["recall@1"] == pytest.approx(1 / 2)
+
+
+def test_cli_guideline_export(tmp_path):
+    from medeval.cli import main
+    assert main(["guideline", "--topics", "ckd", "--export", str(tmp_path / "ckd.json")]) == 0
+    import json
+    assert len(json.loads((tmp_path / "ckd.json").read_text(encoding="utf-8"))) == 3

@@ -1,0 +1,56 @@
+[
+  {
+    "id": "hbp-001",
+    "topic": "高血压",
+    "query": "成人高血压一线降压药有哪些？",
+    "expected_terms": [
+      "ACEI",
+      "ARB",
+      "钙通道阻滞剂",
+      "噻嗪类利尿剂"
+    ],
+    "expected_section": "降压治疗药物选择",
+    "difficulty": "easy",
+    "relevance": {
+      "doc_hbp_01": 3,
+      "doc_hbp_02": 2,
+      "doc_hbp_03": 1
+    }
+  },
+  {
+    "id": "hbp-002",
+    "topic": "高血压",
+    "query": "高血压患者血压控制目标是多少？",
+    "expected_terms": [
+      "收缩压",
+      "140",
+      "90",
+      "糖尿病",
+      "肾病"
+    ],
+    "expected_section": "血压控制目标",
+    "difficulty": "easy",
+    "relevance": {
+      "doc_hbp_04": 3,
+      "doc_hbp_01": 1
+    }
+  },
+  {
+    "id": "hbp-003",
+    "topic": "高血压",
+    "query": "难治性高血压的定义与排查要点是什么？",
+    "expected_terms": [
+      "难治性高血压",
+      "三种药物",
+      "他汀",
+      "继发性",
+      "依从性"
+    ],
+    "expected_section": "难治性高血压",
+    "difficulty": "hard",
+    "relevance": {
+      "doc_hbp_05": 3,
+      "doc_hbp_02": 2
+    }
+  }
+]
