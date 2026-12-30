@@ -1,10 +1,11 @@
-"""数据加载：CSV / JSONL / JSON 统一入口。
+"""数据加载：CSV / JSONL / JSON / XLSX 统一入口。
 
 约定（与文档保持一致）：
   - GSB 记录：每行 {"id", "verdict", ...可选分片字段}
   - 标注记录：每行 {"item_id", "annotator", "label"}
   - 检索记录：每行 {"query", "retrieved": "id1,id2,...", "relevant": "id1,id2"}
   - Badcase：每行 {"id", "category", "severity", ...}
+  - XLSX：首行作表头，其余行为记录；列表字段可用逗号分隔字符串。
 """
 from __future__ import annotations
 
@@ -12,9 +13,13 @@ import csv
 import json
 from pathlib import Path
 
+from .xlsx import read_xlsx, write_xlsx
+
 
 def _read_rows(path) -> list[dict]:
     p = Path(path)
+    if p.suffix.lower() == ".xlsx":
+        return read_xlsx(p, header=True)
     if p.suffix.lower() == ".jsonl":
         return [json.loads(line) for line in p.read_text(encoding="utf-8").splitlines() if line.strip()]
     if p.suffix.lower() == ".json":
@@ -75,3 +80,8 @@ def write_report(path, content: str) -> Path:
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(content, encoding="utf-8")
     return p
+
+
+def write_table_xlsx(path, headers, rows, sheet_name: str = "Sheet1") -> Path:
+    """把表头 + 行数据导出为 .xlsx（零依赖）。"""
+    return write_xlsx(path, [list(headers)] + [list(r) for r in rows], sheet_name=sheet_name)

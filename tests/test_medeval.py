@@ -134,3 +134,44 @@ def test_io_roundtrip(tmp_path):
     p.write_text("item_id,annotator,label\nq1,a1,ok\nq1,a2,ok\n", encoding="utf-8")
     assert io.load_annotations(p) == {"q1": {"a1": "ok", "a2": "ok"}}
 
+
+
+def test_xlsx_roundtrip(tmp_path):
+    from medeval import xlsx
+    p = tmp_path / "t.xlsx"
+    xlsx.write_xlsx(p, [["item_id", "annotator", "label"], ["q1", "a1", "ok"], ["q1", "a2", "bad"], ["q2", "a1", 42], ["q2", "a2", 3.5]])
+    rows = xlsx.read_xlsx(p)
+    assert rows[0] == {"item_id": "q1", "annotator": "a1", "label": "ok"}
+    assert rows[2] == {"item_id": "q2", "annotator": "a1", "label": 42}
+    assert rows[3]["label"] == 3.5
+
+
+def test_io_load_annotations_xlsx(tmp_path):
+    from medeval import io, xlsx
+    p = tmp_path / "ann.xlsx"
+    xlsx.write_xlsx(p, [["item_id", "annotator", "label"], ["q1", "a1", "ok"], ["q1", "a2", "ok"], ["q2", "a1", "bad"], ["q2", "a2", "bad"]])
+    assert io.load_annotations(p) == {"q1": {"a1": "ok", "a2": "ok"}, "q2": {"a1": "bad", "a2": "bad"}}
+
+
+def test_pairwise_kappa_matrix_and_disagreements():
+    ann = {"i1": {"a": "x", "b": "x", "c": "y"}, "i2": {"a": "y", "b": "y", "c": "y"},
+           "i3": {"a": "x", "b": "y", "c": "y"}, "i4": {"a": "y", "b": "y", "c": "y"}}
+    out = agreement.pairwise_kappa_matrix(ann)
+    assert out["annotators"] == ["a", "b", "c"]
+    assert out["matrix"][0][0] == 1.0
+    assert out["lowest"]["pair"] == ["a", "c"]
+    assert len(agreement.disagreement_items(ann)) == 2
+
+
+def test_html_report_renders_table_and_list():
+    from medeval import html_report
+    md = "# 标题\n\n- a\n- b\n\n| k | v |\n| --- | --- |\n| 1 | 2 |"
+    page = html_report.render_html("T", md)
+    assert "<h1>标题</h1>" in page and "<li>a</li>" in page
+    assert "<th>k</th>" in page and "<td>2</td>" in page and "<style>" in page
+
+
+def test_cli_demo_html(tmp_path, capsys):
+    from medeval.cli import main
+    assert main(["demo", "--html", str(tmp_path / "d.html")]) == 0
+    assert "<!DOCTYPE html>" in (tmp_path / "d.html").read_text(encoding="utf-8")

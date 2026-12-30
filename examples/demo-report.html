@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>医疗大模型评测报告（示例）</title>
+<style>body{font-family:system-ui,sans-serif;max-width:960px;margin:2rem auto;padding:0 1rem;line-height:1.6;color:#1a1a1a}h1{border-bottom:2px solid #2563eb;padding-bottom:.3rem}h2{margin-top:1.6rem;border-bottom:1px solid #e5e7eb;padding-bottom:.2rem}table{border-collapse:collapse;width:100%;margin:1rem 0}th,td{border:1px solid #d1d5db;padding:.4rem .6rem;text-align:left}th{background:#eff6ff}code{background:#f3f4f6;padding:.1rem .3rem;border-radius:4px}.meta{color:#6b7280;font-size:.9rem}</style>
+</head>
+<body>
+<h1>医疗大模型评测报告（示例）</h1>
+<h2>检索指标</h2>
+<p>查询数：5</p>
+<table><thead><tr><th>k</th><th>Recall</th><th>Precision</th><th>Hit</th><th>NDCG</th></tr></thead><tbody>
+<tr><td>@1</td><td>0.500</td><td>0.600</td><td>0.600</td><td>0.600</td></tr>
+<tr><td>@3</td><td>1.000</td><td>0.500</td><td>1.000</td><td>0.852</td></tr>
+<tr><td>@5</td><td>1.000</td><td>0.500</td><td>1.000</td><td>0.852</td></tr>
+<tr><td>@10</td><td>1.000</td><td>0.500</td><td>1.000</td><td>0.852</td></tr>
+</tbody></table>
+<p>MRR：0.800</p>
+<h2>GSB 成对对比</h2>
+<ul>
+<li>判定总数：12（A 胜 7 / B 胜 3 / 平局 2）</li>
+<li>A 胜率（全体）：0.583（Wilson 95% CI: 0.320 ~ 0.807）</li>
+<li>A 胜率（仅计胜负）：0.700</li>
+<li>符号检验 p 值：0.3438</li>
+<li>结论：胜负差异未达 0.05 显著性，不能据此下结论。</li>
+</ul>
+<h2>标注一致性</h2>
+<ul>
+<li>样本数：10</li>
+<li>完全一致率：0.600</li>
+<li>Krippendorff α（nominal）：0.580</li>
+<li>Fleiss κ：0.573</li>
+</ul>
+<h2>Badcase 归因</h2>
+<p>Badcase 总数：7</p>
+<table><thead><tr><th>类别</th><th>critical</th><th>major</th><th>minor</th><th>合计</th></tr></thead><tbody>
+<tr><td>expression</td><td>0</td><td>0</td><td>1</td><td>1</td></tr>
+<tr><td>fact_error</td><td>0</td><td>1</td><td>0</td><td>1</td></tr>
+<tr><td>format</td><td>0</td><td>0</td><td>1</td><td>1</td></tr>
+<tr><td>hallucination</td><td>0</td><td>1</td><td>0</td><td>1</td></tr>
+<tr><td>omission</td><td>0</td><td>1</td><td>0</td><td>1</td></tr>
+<tr><td>reasoning_error</td><td>0</td><td>1</td><td>0</td><td>1</td></tr>
+<tr><td>safety_risk</td><td>1</td><td>0</td><td>0</td><td>1</td></tr>
+</tbody></table>
+<p>严重（critical）样本 ID：bc002</p>
+<h2>批次质控（未通过）</h2>
+<ul>
+<li>alpha: 未通过</li>
+<li>agreement: 未通过</li>
+</ul>
+</body>
+</html>

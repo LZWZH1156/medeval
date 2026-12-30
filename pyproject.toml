@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "medeval"
-version = "0.1.0"
+version = "0.2.0"
 description = "医疗大模型评测与标注质控工具箱：检索指标、GSB、标注一致性、badcase 归因、批次质控（零依赖）"
 readme = "README.md"
 requires-python = ">=3.10"

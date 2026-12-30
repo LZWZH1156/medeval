@@ -12,6 +12,7 @@ import sys
 from pathlib import Path
 
 from . import agreement as agreement_mod
+from . import html_report
 from . import badcase as badcase_mod
 from . import gsb as gsb_mod
 from . import io as io_mod
@@ -94,6 +95,8 @@ def _cmd_demo(args) -> int:
     ])
     if args.out:
         io_mod.write_report(args.out, md)
+    if getattr(args, "html", None):
+        io_mod.write_report(args.html, html_report.render_html("医疗大模型评测报告（示例）", md))
     print(md)
     return 0
 
@@ -137,6 +140,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("demo", help="用示例数据生成完整报告")
     p.add_argument("--out", default=None)
+    p.add_argument("--html", default=None, help="同时导出 HTML 报告")
     p.set_defaults(func=_cmd_demo)
     return parser
 

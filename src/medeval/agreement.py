@@ -150,3 +150,45 @@ def agreement_summary(annotations: Mapping, categories: Sequence | None = None) 
     else:
         summary["fleiss_kappa"] = {"skipped": "每条样本标注人数不一致，Fleiss' κ 不适用"}
     return summary
+
+
+def pairwise_kappa_matrix(annotations: Mapping) -> dict:
+    """标注员两两 Cohen's κ 矩阵，找出最需要复核的一对。
+
+    只比较两人在同一条样本上都有标注的样本。返回：
+      {"annotators": [...], "matrix": [[κ, ...], ...], "lowest": {...}}
+    """
+    annotators = sorted({a for r in annotations.values() for a in r}, key=str)
+    if len(annotators) < 2:
+        raise ValueError("至少需要两位标注员")
+    matrix = []
+    pairs = []
+    for a in annotators:
+        row = []
+        for b in annotators:
+            if a == b:
+                row.append(1.0)
+                continue
+            common = [item for item, r in annotations.items() if a in r and b in r]
+            if len(common) < 2:
+                row.append(None)
+                continue
+            kappa = cohens_kappa([annotations[i][a] for i in common],
+                                 [annotations[i][b] for i in common])["kappa"]
+            row.append(kappa)
+            if a < b:
+                pairs.append((a, b, kappa))
+        matrix.append(row)
+    lowest = min(pairs, key=lambda t: t[2]) if pairs else None
+    return {"annotators": annotators, "matrix": matrix,
+            "lowest": {"pair": [lowest[0], lowest[1]], "kappa": lowest[2]} if lowest else None}
+
+
+def disagreement_items(annotations: Mapping) -> list[dict]:
+    """列出标注员意见不一致的样本，按分歧程度排序（分歧人数多的在前）。"""
+    out = []
+    for item_id, ratings in annotations.items():
+        if len(set(ratings.values())) > 1:
+            out.append({"item_id": item_id, "ratings": dict(ratings),
+                        "n_disagreeing": len(set(ratings.values())) - 1})
+    return sorted(out, key=lambda r: (-r["n_disagreeing"], str(r["item_id"])))

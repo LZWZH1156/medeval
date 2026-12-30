@@ -47,7 +47,9 @@ print(retrieval.evaluate_retrieval([
 | `rubric` | 医学多维量表、加权总分、裁判校准（MAE / Pearson / κ） | 维度评分与 LLM-as-judge 校准 |
 | `badcase` | 医学归因分类（事实/推理/安全/遗漏/幻觉…）、严重度分级 | 错误分析与修复排期 |
 | `qc` | 批次质控门槛、抽检缺陷率、标注员排行榜 | 标注批次放行判定 |
-| `report` / `cli` | Markdown / JSON 报告，一行命令跑全流程 | 周报、评审材料 |
+| `report` / `cli` | Markdown / JSON / HTML 报告，一行命令跑全流程 | 周报、评审材料 |
+| `xlsx` | 纯标准库 .xlsx 读写（零依赖） | Excel 数据导入导出 |
+| `agreement` | 两两 κ 矩阵与分歧样本定位 | 标注员复核排序 |
 
 ## 命令行
 
@@ -72,7 +74,7 @@ python -m medeval demo --out examples/demo-report.md
 ## 路线图
 
 - [x] v0.1：核心指标 + CLI + 示例 + 测试
-- [ ] v0.2：Excel 导入导出、HTML 报告、标注员间两两 κ 矩阵
+- [x] v0.2：Excel 导入导出、HTML 报告、标注员间两两 κ 矩阵
 - [ ] v0.3：指南语料评测集模板（高血压 / 糖尿病 / CKD）、裁判校准 golden set 工具
 - [ ] v0.4：PyPI 发布 + 文档站
 
