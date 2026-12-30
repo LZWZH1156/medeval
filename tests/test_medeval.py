@@ -1,0 +1,136 @@
+﻿import json
+import math
+
+import pytest
+
+from medeval import agreement, badcase, gsb, qc, report, retrieval, rubric, stats
+
+
+def test_wilson_interval_contains_point_estimate():
+    lo, hi = stats.wilson_interval(7, 10)
+    assert 0 <= lo <= 0.7 <= hi <= 1
+    lo0, hi0 = stats.wilson_interval(0, 10)
+    assert lo0 == 0.0 and hi0 > 0
+
+
+def test_bootstrap_ci_brackets_mean():
+    lo, hi, point = stats.bootstrap_ci([1, 2, 3, 4, 5], n_resamples=200, seed=1)
+    assert lo <= point <= hi
+
+
+def test_sign_test_extreme():
+    assert stats.sign_test(10, 0) < 0.01
+    assert stats.sign_test(5, 5) == 1.0
+
+
+def test_recall_precision_ndcg():
+    assert retrieval.recall_at_k(["a", "b"], ["a"], 2) == 1.0
+    assert retrieval.precision_at_k(["a", "x"], ["a"], 2) == 0.5
+    assert retrieval.reciprocal_rank(["x", "a"], ["a"]) == 0.5
+    assert retrieval.ndcg_at_k(["a", "b"], {"a": 3, "b": 1}, 2) == 1.0
+    assert retrieval.ndcg_at_k(["b", "a"], {"a": 3, "b": 1}, 2) < 1.0
+
+
+def test_evaluate_retrieval_mean():
+    out = retrieval.evaluate_retrieval([
+        {"query": "q1", "retrieved": ["a", "b"], "relevant": ["a"]},
+        {"query": "q2", "retrieved": ["x", "y"], "relevant": ["a"]},
+    ], ks=(1,))
+    assert out["n_queries"] == 2
+    assert out["mean"]["recall@1"] == 0.5
+
+
+def test_cohens_kappa_perfect_and_chance():
+    assert agreement.cohens_kappa([1, 1, 2, 2], [1, 1, 2, 2])["kappa"] == pytest.approx(1.0)
+    k = agreement.cohens_kappa([1, 1, 2, 2], [1, 2, 1, 2])["kappa"]
+    assert k == pytest.approx(0.0, abs=1e-9)
+
+
+def test_fleiss_kappa_perfect():
+    assert agreement.fleiss_kappa([[2, 0], [0, 2]])["kappa"] == pytest.approx(1.0)
+
+
+def test_krippendorff_alpha_perfect_and_missing():
+    ann = {"i1": {"a": "x", "b": "x"}, "i2": {"a": "y", "b": "y"}, "i3": {"a": "x"}}
+    assert agreement.krippendorff_alpha(ann)["alpha"] == pytest.approx(1.0)
+
+
+def test_krippendorff_alpha_interval():
+    ann = {"i1": {"a": 1, "b": 1}, "i2": {"a": 5, "b": 5}, "i3": {"a": 3, "b": 3}}
+    assert agreement.krippendorff_alpha(ann, level="interval")["alpha"] == pytest.approx(1.0)
+
+
+def test_gsb_summary():
+    out = gsb.gsb_summary(["A", "A", "B", "tie", "A", "B"])
+    assert out["n"] == 6 and out["A"] == 3 and out["B"] == 2 and out["tie"] == 1
+    assert out["win_rate_A"] == 0.5
+    assert out["wilson_A"][0] <= 0.5 <= out["wilson_A"][1]
+
+
+def test_gsb_by_slice():
+    rows = [{"verdict": "A", "topic": "x"}, {"verdict": "B", "topic": "x"},
+            {"verdict": "A", "topic": "y"}]
+    out = gsb.gsb_by_slice(rows, "topic")
+    assert out["x"]["A"] == 1 and out["y"]["win_rate_A"] == 1.0
+
+
+def test_rubric_total_normalized():
+    r = rubric.Rubric()
+    low = {d.name: d.min_score for d in r.dimensions}
+    high = {d.name: d.max_score for d in r.dimensions}
+    assert r.total(low) == pytest.approx(0.0)
+    assert r.total(high) == pytest.approx(1.0)
+
+
+def test_rubric_rejects_out_of_range():
+    r = rubric.Rubric()
+    with pytest.raises(ValueError):
+        r.validate({d.name: 99 for d in r.dimensions})
+
+
+def test_judge_calibration():
+    out = rubric.judge_calibration([1, 2, 3, 4, 5], [1, 2, 3, 4, 5])
+    assert out["mae"] == 0.0 and out["pearson"] == pytest.approx(1.0)
+
+
+def test_badcase_categorize_and_prioritize():
+    cases = [
+        {"id": "b1", "category": "expression", "severity": "minor"},
+        {"id": "b2", "category": "safety_risk", "severity": "critical"},
+    ]
+    out = badcase.categorize(cases)
+    assert out["critical_ids"] == ["b2"]
+    assert badcase.prioritize(cases)[0]["id"] == "b2"
+    with pytest.raises(ValueError):
+        badcase.validate_badcase({"id": "x", "category": "y", "severity": "fatal"})
+
+
+def test_qc_pass_and_fail():
+    good = {f"i{i}": {"a": "ok", "b": "ok", "c": "ok"} for i in range(20)}
+    assert qc.batch_qc(good)["pass"] is True
+    bad = {f"i{i}": {"a": "ok", "b": "bad", "c": "ok"} for i in range(20)}
+    assert qc.batch_qc(bad)["pass"] is False
+
+
+def test_report_sections_render():
+    g = gsb.gsb_summary(["A", "B", "tie"] * 4)
+    md = report.build_report("T", [("gsb", report.gsb_section(g))])
+    assert md.startswith("# T") and "GSB" in md
+    data = json.loads(report.to_json({'a': (1, 2)}))
+    assert data == {'a': [1, 2]}
+
+
+def test_cli_demo(tmp_path, capsys):
+    from medeval.cli import main
+    rc = main(["demo", "--out", str(tmp_path / "demo.md")])
+    assert rc == 0
+    assert (tmp_path / "demo.md").exists()
+    assert "检索指标" in (tmp_path / "demo.md").read_text(encoding="utf-8")
+
+
+def test_io_roundtrip(tmp_path):
+    from medeval import io
+    p = tmp_path / "a.csv"
+    p.write_text("item_id,annotator,label\nq1,a1,ok\nq1,a2,ok\n", encoding="utf-8")
+    assert io.load_annotations(p) == {"q1": {"a1": "ok", "a2": "ok"}}
+

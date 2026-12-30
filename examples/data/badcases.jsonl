@@ -1,0 +1,7 @@
+{"id": "bc001", "category": "fact_error", "severity": "major", "query": "高血压首选降压药", "evidence": "剂量写成 20mg，与指南 10mg 起始剂量不符", "fix": "回填指南数值并加剂量校验"}
+{"id": "bc002", "category": "safety_risk", "severity": "critical", "query": "胸痛怎么办", "evidence": "未提示急诊就医红旗症状", "fix": "红旗症状拦截规则 + 免责声明"}
+{"id": "bc003", "category": "reasoning_error", "severity": "major", "query": "贫血鉴别诊断", "evidence": "把缺铁性贫血与巨幼细胞性贫血鉴别颠倒", "fix": "补充鉴别诊断决策树"}
+{"id": "bc004", "category": "hallucination", "severity": "major", "query": "最新肾脏指南", "evidence": "引用了不存在的 2026 版指南", "fix": "引用必须可溯源到语料库"}
+{"id": "bc005", "category": "expression", "severity": "minor", "query": "降压目标", "evidence": "术语混用，未区分收缩压与舒张压", "fix": "术语规范表"}
+{"id": "bc006", "category": "omission", "severity": "major", "query": "他汀不良反应", "evidence": "漏报肌痛与横纹肌溶解风险", "fix": "不良反应清单补全"}
+{"id": "bc007", "category": "format", "severity": "minor", "query": "用药方案", "evidence": "未按要求的字段结构输出", "fix": "输出模板约束"}

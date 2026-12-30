@@ -1,0 +1,6 @@
+query,retrieved,relevant
+高血压一线降压药有哪些？,"doc_hbp_01,doc_hbp_03,doc_hbp_02","doc_hbp_01,doc_hbp_03"
+2 型糖尿病血糖控制目标是多少？,"doc_dm_01,doc_dm_02","doc_dm_01"
+慢性肾脏病患者蛋白摄入建议？,"doc_ckd_02,doc_ckd_01,doc_ckd_03","doc_ckd_01"
+他汀类药物主要不良反应？,"doc_statin_01,doc_statin_02","doc_statin_01"
+社区获得性肺炎首选抗生素？,"doc_cap_02,doc_cap_01","doc_cap_01"

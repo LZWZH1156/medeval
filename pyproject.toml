@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "medeval"
+version = "0.1.0"
+description = "医疗大模型评测与标注质控工具箱：检索指标、GSB、标注一致性、badcase 归因、批次质控（零依赖）"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "王子浩", email = "13910241156@qq.com" }]
+keywords = ["medical", "llm-eval", "annotation", "gsb", "krippendorff", "retrieval"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Medical Science Apps",
+]
+
+[project.scripts]
+medeval = "medeval.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
